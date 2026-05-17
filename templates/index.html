@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanIQ — AI Loan Approval Predictor</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+
+  <!-- Font Awesome 6 icons -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Chart.js (feature-importance bar chart) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  NAVBAR                                             ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-brand">
+      <i class="fa-solid fa-brain"></i>
+      <span>Loan<strong>IQ</strong></span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#predictor">Predict</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#about-model">Model</a>
+      <a href="#history">History</a>
+    </div>
+
+    <div class="nav-actions">
+      <!-- dark / light toggle -->
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle dark/light mode">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+      </button>
+      <!-- hamburger (mobile) -->
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Open menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- mobile drawer -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#predictor"   onclick="closeMobileMenu()">Predict</a>
+    <a href="#how-it-works" onclick="closeMobileMenu()">How It Works</a>
+    <a href="#about-model"  onclick="closeMobileMenu()">Model</a>
+    <a href="#history"      onclick="closeMobileMenu()">History</a>
+  </div>
+</nav>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  HERO                                               ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section class="hero" id="hero">
+  <!-- animated background orbs -->
+  <div class="orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <i class="fa-solid fa-bolt"></i> AI-Powered Decision Engine
+    </div>
+
+    <h1 class="hero-title">
+      Know Your Loan<br />
+      <span class="g-text">Approval Chances</span><br />
+      Instantly
+    </h1>
+
+    <p class="hero-sub">
+      Our Random Forest model evaluates your financial profile across
+      four key dimensions and delivers a confident prediction in
+      milliseconds — with a full risk breakdown.
+    </p>
+
+    <div class="hero-pills">
+      <span class="pill"><i class="fa-solid fa-check-circle"></i> 4 Key Factors</span>
+      <span class="pill"><i class="fa-solid fa-shield-halved"></i> Instant Decision</span>
+      <span class="pill"><i class="fa-solid fa-chart-pie"></i> Confidence Score</span>
+    </div>
+
+    <a href="#predictor" class="btn-primary btn-hero">
+      Check My Eligibility <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  PREDICTOR                                          ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section class="section" id="predictor">
+  <div class="container">
+
+    <div class="section-hd">
+      <h2>Loan <span class="g-text">Eligibility Check</span></h2>
+      <p>Fill in your financial details for an instant AI prediction</p>
+    </div>
+
+    <div class="pred-grid">
+
+      <!-- ── FORM ─────────────────────────────────────── -->
+      <div class="glass-card form-card">
+
+        <div class="card-title-row">
+          <div class="card-icon-wrap"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <div>
+            <h3>Application Details</h3>
+            <p>All fields are required</p>
+          </div>
+        </div>
+
+        <form id="loanForm" novalidate autocomplete="off">
+
+          <!-- Income -->
+          <div class="field" id="f-income">
+            <label for="income">
+              <i class="fa-solid fa-dollar-sign"></i> Annual Income
+            </label>
+            <div class="input-row">
+              <span class="affix prefix">$</span>
+              <input type="number" id="income" name="income"
+                     placeholder="e.g. 60 000" min="1000" max="10000000" step="500" />
+            </div>
+            <span class="hint">Gross yearly income before taxes</span>
+            <span class="err" id="e-income"></span>
+            <input type="range" class="slider" id="sl-income"
+                   min="10000" max="500000" step="1000" value="60000"
+                   oninput="linkSlider('income',this.value)" />
+            <div class="sl-labels">
+              <span>$10 k</span>
+              <span class="sl-val" id="sv-income">$60,000</span>
+              <span>$500 k</span>
+            </div>
+          </div>
+
+          <!-- Credit Score -->
+          <div class="field" id="f-credit_score">
+            <label for="credit_score">
+              <i class="fa-solid fa-star-half-stroke"></i> Credit Score
+            </label>
+            <div class="input-row">
+              <input type="number" id="credit_score" name="credit_score"
+                     placeholder="e.g. 720" min="300" max="850" step="1" />
+              <span class="affix suffix cs-badge" id="cs-badge">—</span>
+            </div>
+            <span class="hint">FICO score between 300 – 850</span>
+            <span class="err" id="e-credit_score"></span>
+            <input type="range" class="slider" id="sl-credit_score"
+                   min="300" max="850" step="1" value="720"
+                   oninput="linkSlider('credit_score',this.value)" />
+            <div class="sl-labels">
+              <span>300</span>
+              <span class="sl-val" id="sv-credit_score">720</span>
+              <span>850</span>
+            </div>
+          </div>
+
+          <!-- Loan Amount -->
+          <div class="field" id="f-loan_amount">
+            <label for="loan_amount">
+              <i class="fa-solid fa-landmark"></i> Loan Amount
+            </label>
+            <div class="input-row">
+              <span class="affix prefix">$</span>
+              <input type="number" id="loan_amount" name="loan_amount"
+                     placeholder="e.g. 150 000" min="1000" max="5000000" step="1000" />
+            </div>
+            <span class="hint">Total amount you wish to borrow</span>
+            <span class="err" id="e-loan_amount"></span>
+            <input type="range" class="slider" id="sl-loan_amount"
+                   min="1000" max="1000000" step="1000" value="150000"
+                   oninput="linkSlider('loan_amount',this.value)" />
+            <div class="sl-labels">
+              <span>$1 k</span>
+              <span class="sl-val" id="sv-loan_amount">$150,000</span>
+              <span>$1 M</span>
+            </div>
+          </div>
+
+          <!-- Years Employed -->
+          <div class="field" id="f-years_employed">
+            <label for="years_employed">
+              <i class="fa-solid fa-briefcase"></i> Years Employed
+            </label>
+            <div class="input-row">
+              <input type="number" id="years_employed" name="years_employed"
+                     placeholder="e.g. 5" min="0" max="50" step="0.5" />
+              <span class="affix suffix">yrs</span>
+            </div>
+            <span class="hint">Duration at current / most recent employer</span>
+            <span class="err" id="e-years_employed"></span>
+            <input type="range" class="slider" id="sl-years_employed"
+                   min="0" max="40" step="0.5" value="5"
+                   oninput="linkSlider('years_employed',this.value)" />
+            <div class="sl-labels">
+              <span>0</span>
+              <span class="sl-val" id="sv-years_employed">5</span>
+              <span>40</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-submit" id="submitBtn">
+            <span id="btn-text"><i class="fa-solid fa-robot"></i> Predict Loan Approval</span>
+            <span id="btn-loader" class="hidden">
+              <i class="fa-solid fa-spinner fa-spin"></i> Analysing…
+            </span>
+          </button>
+
+        </form>
+      </div><!-- /form-card -->
+
+      <!-- ── RESULT PANEL ──────────────────────────────── -->
+      <div class="result-col">
+
+        <!-- placeholder (shown before first prediction) -->
+        <div class="glass-card placeholder-card" id="resultPlaceholder">
+          <div class="ph-icon"><i class="fa-solid fa-hourglass-start"></i></div>
+          <h3>Awaiting Your Details</h3>
+          <p>Complete the form and press <strong>Predict</strong> for your instant AI assessment.</p>
+          <ul class="check-list">
+            <li><i class="fa-solid fa-circle-check"></i> No impact on your credit file</li>
+            <li><i class="fa-solid fa-circle-check"></i> Results in under 1 second</li>
+            <li><i class="fa-solid fa-circle-check"></i> Confidence percentage included</li>
+          </ul>
+        </div>
+
+        <!-- result card (revealed after prediction) -->
+        <div class="glass-card result-card hidden" id="resultCard">
+
+          <!-- banner row -->
+          <div class="res-banner" id="resBanner">
+            <div class="res-emoji" id="resEmoji"></div>
+            <div class="res-label" id="resLabel"></div>
+            <div class="res-sub"   id="resSub"></div>
+          </div>
+
+          <!-- confidence bar -->
+          <div class="conf-wrap">
+            <div class="conf-hd">
+              <span>Model Confidence</span>
+              <span class="conf-pct" id="confPct">—</span>
+            </div>
+            <div class="conf-track">
+              <div class="conf-fill" id="confFill"></div>
+            </div>
+          </div>
+
+          <!-- risk message -->
+          <div class="risk-box" id="riskBox">
+            <i class="fa-solid fa-circle-info"></i>
+            <p id="riskMsg"></p>
+          </div>
+
+          <!-- input summary grid -->
+          <div class="summary-grid" id="summaryGrid"></div>
+
+          <!-- feature importance chart -->
+          <div class="chart-wrap">
+            <h4><i class="fa-solid fa-chart-bar"></i> What Drove This Decision</h4>
+            <canvas id="impChart" height="190"></canvas>
+          </div>
+
+          <button class="btn-outline btn-reset" onclick="resetForm()">
+            <i class="fa-solid fa-rotate-left"></i> New Prediction
+          </button>
+
+        </div><!-- /result-card -->
+      </div><!-- /result-col -->
+
+    </div><!-- /pred-grid -->
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  HOW IT WORKS                                       ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section class="section section-alt" id="how-it-works">
+  <div class="container">
+    <div class="section-hd">
+      <h2>How It <span class="g-text">Works</span></h2>
+      <p>Three simple steps from input to decision</p>
+    </div>
+    <div class="steps-row">
+
+      <div class="step-card glass-card">
+        <span class="step-num">01</span>
+        <i class="fa-solid fa-pen-to-square step-icon"></i>
+        <h4>Enter Details</h4>
+        <p>Provide your income, credit score, loan amount, and
+           employment history using the sliders or input fields.</p>
+      </div>
+
+      <i class="fa-solid fa-arrow-right step-arrow"></i>
+
+      <div class="step-card glass-card">
+        <span class="step-num">02</span>
+        <i class="fa-solid fa-microchip step-icon"></i>
+        <h4>AI Processing</h4>
+        <p>Our Random Forest ensemble votes across 100+ decision trees
+           to weigh your profile against lending patterns.</p>
+      </div>
+
+      <i class="fa-solid fa-arrow-right step-arrow"></i>
+
+      <div class="step-card glass-card">
+        <span class="step-num">03</span>
+        <i class="fa-solid fa-chart-pie step-icon"></i>
+        <h4>Get Decision</h4>
+        <p>Receive an instant Approved / Rejected verdict with
+           confidence score and a personalised risk analysis.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  ABOUT THE MODEL                                    ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section class="section" id="about-model">
+  <div class="container">
+    <div class="section-hd">
+      <h2>About the <span class="g-text">ML Model</span></h2>
+      <p>Transparency in every AI decision</p>
+    </div>
+
+    <div class="model-grid">
+
+      <!-- Algorithm card -->
+      <div class="glass-card model-card">
+        <h4><i class="fa-solid fa-tree"></i> Random Forest Classifier</h4>
+        <p>An ensemble of decision trees where each tree casts a vote.
+           The majority wins — making it more robust than a single tree
+           and naturally resistant to overfitting.</p>
+        <div class="tags">
+          <span class="tag">Ensemble Learning</span>
+          <span class="tag">scikit-learn</span>
+          <span class="tag">Binary Classification</span>
+          <span class="tag">Pickle Serialisation</span>
+        </div>
+      </div>
+
+      <!-- Feature importance card -->
+      <div class="glass-card model-card">
+        <h4><i class="fa-solid fa-sliders"></i> Feature Importance</h4>
+        <ul class="feat-list">
+          <li>
+            <i class="fa-solid fa-star fa-fw" style="color:var(--indigo)"></i>
+            <div><strong>Credit Score</strong><span>FICO 300–850</span></div>
+            <div class="imp-bar-wrap">
+              <div class="imp-bar" style="width:67.5%"></div>
+              <span>67.5%</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-dollar-sign fa-fw" style="color:var(--violet)"></i>
+            <div><strong>Annual Income</strong><span>Yearly gross income</span></div>
+            <div class="imp-bar-wrap">
+              <div class="imp-bar" style="width:16.7%"></div>
+              <span>16.7%</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-landmark fa-fw" style="color:var(--cyan)"></i>
+            <div><strong>Loan Amount</strong><span>Total requested</span></div>
+            <div class="imp-bar-wrap">
+              <div class="imp-bar" style="width:10%"></div>
+              <span>10.0%</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-briefcase fa-fw" style="color:var(--amber)"></i>
+            <div><strong>Years Employed</strong><span>Employment stability</span></div>
+            <div class="imp-bar-wrap">
+              <div class="imp-bar" style="width:5.8%"></div>
+              <span>5.8%</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Key insights card -->
+      <div class="glass-card model-card">
+        <h4><i class="fa-solid fa-lightbulb"></i> Key Insights</h4>
+        <ul class="insight-list">
+          <li><i class="fa-solid fa-arrow-trend-up" style="color:var(--green)"></i>
+              Credit score is the #1 driver (67.5% importance)</li>
+          <li><i class="fa-solid fa-arrow-trend-up" style="color:var(--green)"></i>
+              Income-to-loan ratio has significant impact</li>
+          <li><i class="fa-solid fa-circle-info" style="color:var(--cyan)"></i>
+              2+ years employment substantially improves odds</li>
+          <li><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber)"></i>
+              Score below 600 greatly increases rejection risk</li>
+          <li><i class="fa-solid fa-triangle-exclamation" style="color:var(--red)"></i>
+              Loan &gt; 5× income is a strong rejection signal</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  HISTORY TABLE                                      ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<section class="section section-alt" id="history">
+  <div class="container">
+    <div class="section-hd">
+      <h2>Prediction <span class="g-text">History</span></h2>
+      <p>Your recent predictions stored locally in this browser</p>
+    </div>
+
+    <div class="glass-card history-card">
+      <div class="history-toolbar">
+        <span id="histCount">No predictions yet</span>
+        <button class="btn-danger-sm" onclick="clearHistory()">
+          <i class="fa-solid fa-trash"></i> Clear All
+        </button>
+      </div>
+      <div class="table-scroll">
+        <table class="hist-table" id="histTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Income</th>
+              <th>Credit Score</th>
+              <th>Loan Amount</th>
+              <th>Yrs Employed</th>
+              <th>Result</th>
+              <th>Confidence</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="histBody">
+            <tr>
+              <td colspan="8" class="hist-empty" id="histEmpty">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Make a prediction to see it here
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  FOOTER                                             ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="nav-brand">
+      <i class="fa-solid fa-brain"></i>
+      <span>Loan<strong>IQ</strong></span>
+    </div>
+    <p>AI-powered loan eligibility tool · For educational purposes only</p>
+    <p class="footer-note">Not financial advice · Results depend on model training data</p>
+  </div>
+</footer>
+
+<!-- global toast -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
